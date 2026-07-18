@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>С днём рождения, Даник!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #1a0b2e 0%, #2d1b4e 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+            overflow: hidden;
+            margin: 0;
+        }
+
+        #btn {
+            padding: 20px 60px;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #fff;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(245, 87, 108, 0.5);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            z-index: 20;
+            letter-spacing: 2px;
+            animation: pulseBtn 2s ease-in-out infinite;
+        }
+
+        @keyframes pulseBtn {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        #btn:hover {
+            transform: scale(1.08) !important;
+            box-shadow: 0 15px 40px rgba(245, 87, 108, 0.7);
+        }
+        #btn:active {
+            transform: scale(0.95) !important;
+        }
+
+        #container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            overflow: hidden;
+        }
+
+        .confetti {
+            position: fixed;
+            pointer-events: none;
+            user-select: none;
+            will-change: transform, opacity;
+            opacity: 0;
+            transition: transform 1s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        opacity 0.8s ease;
+        }
+
+        /* ========== УВЕЛИЧЕННЫЕ КАРТИНКИ ========== */
+        .confetti img {
+            width: 180px;          /* Было 150px */
+            height: 180px;         /* Было 150px */
+            object-fit: cover;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: block;
+        }
+
+        /* ========== КРАСНЫЙ ТЕКСТ С ПЕРЕНОСОМ ========== */
+        #message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.5) rotate(-5deg);
+            font-size: clamp(2.5rem, 8vw, 4.5rem);
+            font-weight: 900;
+            z-index: 10;
+            pointer-events: none;
+            text-align: center;
+            opacity: 0;
+            transition: all 2.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            letter-spacing: 3px;
+            line-height: 1.3;
+            
+            background: linear-gradient(135deg, #ff1744, #d50000);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            
+            filter: drop-shadow(0 0 20px rgba(255, 23, 68, 0.4))
+                    drop-shadow(0 0 40px rgba(255, 23, 68, 0.2));
+            
+            text-shadow: 
+                0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        #message.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1) rotate(0deg);
+        }
+
+        #message .name {
+            display: block;
+            margin-top: 0.1em;
+        }
+
+        /* ========== АДАПТИВ ========== */
+        @media (max-width: 768px) {
+            .confetti img {
+                width: 140px;
+                height: 140px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            #btn {
+                font-size: 1.4rem;
+                padding: 15px 40px;
+            }
+            .confetti img {
+                width: 100px;
+                height: 100px;
+                border-radius: 15px;
+            }
+            #message {
+                font-size: clamp(2rem, 7vw, 3.5rem);
+                letter-spacing: 2px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .confetti img {
+                width: 80px;
+                height: 80px;
+                border-radius: 12px;
+            }
+            #message {
+                font-size: clamp(1.8rem, 6vw, 2.8rem);
+                letter-spacing: 1px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <button id="btn">🎉 Нажми меня 🎉</button>
+
+    <div id="container"></div>
+
+    <div id="message">
+        С днём рождения,<br>
+        <span class="name">Даник!</span>
+    </div>
+
+    <script>
+        (function() {
+            const btn = document.getElementById('btn');
+            const container = document.getElementById('container');
+            const message = document.getElementById('message');
+
+            const imageUrls = [
+                'https://images.meme-arsenal.com/78473b75f9311f902403bb76994091b0.jpg',
+                'https://images.meme-arsenal.com/53dcdb2c7f8ec0944a94e27d432d33ef.jpg',
+                'https://i.pinimg.com/736x/9c/6b/d0/9c6bd02505009be56562219956a178f0.jpg',
+                'https://i.pinimg.com/1200x/f5/65/ad/f565ad42e11d5ba7e29ebf51a7bccbdf.jpg',
+                'https://i.pinimg.com/736x/66/52/7a/66527a6c27da20eef9f9e8acd7a65413.jpg',
+                'https://i.pinimg.com/736x/0a/af/a4/0aafa4217a2fccbacadaef72a9638d83.jpg',
+                'https://i.pinimg.com/736x/61/0a/7a/610a7ae56d36e31e175db7b766300daf.jpg',
+                'https://i.pinimg.com/1200x/fb/f6/b9/fbf6b97c1bca2a2f534189c6f33692f4.jpg',
+                'https://i.pinimg.com/1200x/77/a9/44/77a9446065992aa90554b598d63779c2.jpg',
+                'https://i.pinimg.com/736x/e3/75/6a/e3756a96ab06a8c4a541ee4356eac945.jpg',
+            ];
+
+            const random = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+            btn.addEventListener('click', function() {
+                this.style.display = 'none';
+
+                const totalImages = imageUrls.length;
+                
+                if (totalImages === 0) {
+                    alert('Добавьте хотя бы одну картинку в массив imageUrls!');
+                    return;
+                }
+
+                let currentIndex = 0;
+                let imagesLoaded = 0;
+
+                const maxWidth = window.innerWidth;
+                const maxHeight = window.innerHeight;
+
+                // ========== ГЕНЕРАЦИЯ УНИКАЛЬНЫХ ПОЗИЦИЙ ==========
+                function generateUniquePositions(count) {
+                    const positions = [];
+                    const padding = 80;
+                    
+                    const cols = Math.ceil(Math.sqrt(count * (maxWidth / maxHeight)));
+                    const rows = Math.ceil(count / cols);
+                    
+                    const cellWidth = (maxWidth - padding * 2) / cols;
+                    const cellHeight = (maxHeight - padding * 2) / rows;
+                    
+                    for (let row = 0; row < rows; row++) {
+                        for (let col = 0; col < cols; col++) {
+                            const offsetX = (Math.random() - 0.5) * cellWidth * 0.6;
+                            const offsetY = (Math.random() - 0.5) * cellHeight * 0.6;
+                            
+                            const x = padding + col * cellWidth + cellWidth / 2 + offsetX;
+                            const y = padding + row * cellHeight + cellHeight / 2 + offsetY;
+                            
+                            positions.push({ x, y });
+                        }
+                    }
+                    
+                    for (let i = positions.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [positions[i], positions[j]] = [positions[j], positions[i]];
+                    }
+                    
+                    return positions;
+                }
+
+                const positions = generateUniquePositions(totalImages);
+
+                // ========== ТАЙМЕР НА 7 СЕКУНД ==========
+                setTimeout(() => {
+                    message.classList.add('show');
+                }, 7000);
+
+                function addNextImage() {
+                    if (currentIndex >= totalImages) {
+                        return;
+                    }
+
+                    const el = document.createElement('div');
+                    el.className = 'confetti';
+                    
+                    el.style.left = '50%';
+                    el.style.top = '50%';
+                    el.style.transform = 'translate(-50%, -50%) scale(0) rotate(0deg)';
+                    
+                    const img = document.createElement('img');
+                    img.src = imageUrls[currentIndex];
+                    img.alt = 'Поздравление';
+                    img.loading = 'lazy';
+                    
+                    img.onload = function() {
+                        imagesLoaded++;
+                    };
+                    
+                    img.onerror = function() {
+                        this.style.display = 'none';
+                        el.textContent = '🖼️';
+                        el.style.fontSize = '80px';
+                        el.style.display = 'flex';
+                        el.style.alignItems = 'center';
+                        el.style.justifyContent = 'center';
+                        
+                        imagesLoaded++;
+                    };
+                    
+                    el.appendChild(img);
+                    container.appendChild(el);
+
+                    const pos = positions[currentIndex];
+                    const rot = random(-30, 30);
+                    
+                    requestAnimationFrame(() => {
+                        el.style.transition = 'transform 1s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.8s ease';
+                        el.style.transform = 'translate(-50%, -50%) scale(1) rotate(' + rot + 'deg)';
+                        el.style.opacity = '1';
+                    });
+
+                    setTimeout(() => {
+                        const rotEnd = random(-180, 180);
+                        
+                        el.style.transition = 'transform 2.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.5s ease';
+                        el.style.left = pos.x + 'px';
+                        el.style.top = pos.y + 'px';
+                        el.style.transform = 'translate(-50%, -50%) scale(1) rotate(' + rotEnd + 'deg)';
+                        
+                        // ========== МЕНЬШЕЕ ЗАТЕМНЕНИЕ ==========
+                        // Было: (0.4 + Math.random() * 0.6) → диапазон 0.4 - 1.0
+                        // Стало: (0.7 + Math.random() * 0.3) → диапазон 0.7 - 1.0
+                        el.style.opacity = (0.7 + Math.random() * 0.3).toFixed(2);
+                    }, 1000);
+
+                    currentIndex++;
+                    
+                    const delay = random(300, 600);
+                    setTimeout(addNextImage, delay);
+                }
+
+                addNextImage();
+
+            });
+        })();
+    </script>
+</body>
+</html>
